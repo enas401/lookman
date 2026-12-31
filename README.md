@@ -1,72 +1,62 @@
-# LookMan — متجر ملابس رجالي (Full Stack)
+# LookMan: Men's Clothing Store (Full Stack)
 
-مشروع تجارة إلكترونية: **Node.js + SQLite**، من غير أي مكتبات خارجية (مفيش `npm install`).
+An e-commerce project built with **Node.js + SQLite**, with no external libraries (no `npm install` needed).
 
-## التشغيل
-**الأسهل على ويندوز:** دبل كليك على ملف `start.bat` (بيشغّل السيرفر ويفتح المتصفح).
+## Running the project
+**Windows:** double-click `start.bat` (it starts the server and opens the browser).
 
-أو يدوياً:
-1. ثبّتي Node.js إصدار **22.13 أو أحدث** (الأفضل 24) من nodejs.org
-2. افتحي الترمينال داخل فولدر المشروع واكتبي:
-   ```
-   node server.js
-   ```
-3. افتحي المتصفح على: http://localhost:3000
+Or manually:
+1. Install Node.js **22.13 or newer** (24 recommended) from nodejs.org
+2. Open a terminal in the project folder and run `node server.js`
+3. Open http://localhost:3000
 
-قاعدة البيانات (`store.db`) بتتعمل تلقائياً أول مرة، وفيها 15 منتج وكوبون LOOK10.
+The database (`store.db`) is created automatically on first run, with 15 products and discount coupons.
 
-**حساب الأدمن:** `admin@lookman.com` / `admin123` (غيّريه بـ `ADMIN_PASSWORD=... node server.js` قبل أول تشغيل). يظهر له زرار «لوحة التحكم».
+**Admin account:** `admin@lookman.com` / `admin123` (development default; set `ADMIN_PASSWORD` before the first run).
 
-## الصور
-حطي صور المنتجات في `public/images/` بأسماء `1.jpg` … `15.jpg` (رقم المنتج). لو الصورة مش موجودة بيظهر الإيموجي.
+## Product images
+Put images in `public/images/` named `1.jpg` to `15.jpg` (the product number). An emoji is shown if an image is missing.
 
-## هيكل المشروع
-- `server.js` : الخادم + الـ API + قاعدة البيانات
-- `public/index.html` : الواجهة (HTML/CSS/JS)
-- `store.db` : قاعدة البيانات (بتتولد تلقائياً)
+## Structure
+- `server.js`: server, API and database
+- `public/index.html`: front end (HTML, CSS, JavaScript)
 
-## جداول قاعدة البيانات
+## Database tables
 users, sessions, products, ratings, comments, favorites, coupons, orders, order_items
 
-## الـ API
-| الطريقة | المسار | الوصف |
+## API
+| Method | Path | Description |
 |---|---|---|
-| POST | /api/register, /api/login | حساب جديد / دخول |
-| GET | /api/me | بيانات المستخدم وتقييماته ومفضلته ومشترياته |
-| GET | /api/products | المنتجات بمتوسط التقييم (من كل المستخدمين) |
-| POST | /api/rate | تقييم من 1 إلى 5 |
-| GET / POST | /api/comments/:id , /api/comments | التعليقات |
-| POST | /api/favorites | إضافة/حذف من المفضلة |
-| GET | /api/coupon?code= | التحقق من الكوبون |
-| POST | /api/orders | إنشاء طلب (الأسعار والخصم والشحن بتتحسب في السيرفر) |
-| GET | /api/admin/stats | إحصائيات (للأدمن فقط) |
+| POST | /api/register, /api/login | Sign up / sign in |
+| GET | /api/me | User data, ratings, favorites and purchases |
+| GET | /api/products | Products with average ratings |
+| POST | /api/rate | Rate from 1 to 5 |
+| GET / POST | /api/comments/:id, /api/comments | Comments |
+| POST | /api/favorites | Add or remove a favorite |
+| GET | /api/coupon?code= | Check a coupon |
+| POST | /api/orders | Create an order (prices are calculated on the server) |
+| GET | /api/cf/similar/:id, /api/cf/recommend | Collaborative filtering |
+| GET | /api/admin/stats | Statistics (admin only) |
 
-## الأمان المطبّق
-- كلمات المرور مشفّرة بـ scrypt مع salt ولا تُخزن كنص.
-- جلسات بتوكن عشوائي، وصلاحيات (عميل / أدمن).
-- التحقق من كل المدخلات في السيرفر، وأسعار الطلب تُقرأ من القاعدة مش من المتصفح.
-- منع Path Traversal في الملفات الثابتة.
+## Recommendation system (Hybrid)
+1. **Item-Based Collaborative Filtering:** a users × products rating matrix, with Cosine Similarity `sim(A,B) = (A·B) / (|A| × |B|)`.
+2. **Content and behaviour heuristics:** category, tags, products bought together, and weighted user actions (purchase 3, cart 2, favorite 2, view 1, rating = stars − 3).
+3. The front end combines both.
 
-## ما ينقص للإنتاج الحقيقي
-HTTPS، بوابة دفع حقيقية (Paymob/Fawry)، تحديد عدد المحاولات (rate limiting)، وإعادة تعيين كلمة المرور.
+**Demo data:** 10 demo users with ratings. **Evaluation:** Hit Rate@5 (Leave-One-Out), compared with popularity and random suggestions. The figures are illustrative.
 
-## النشر أونلاين (Render)
-1. ارفعي فولدر المشروع على GitHub (مستودع جديد).
-2. على render.com: New + > Blueprint، واختاري المستودع (بيقرأ ملف render.yaml تلقائياً).
-3. اكتبي قيمة `ADMIN_PASSWORD` (كلمة مرور قوية للأدمن) واضغطي Apply.
-4. بعد دقائق بيظهر رابط زي https://lookman.onrender.com
-**تنبيه:** الخطة المجانية بتنام بعد فترة خمول (أول فتح بيتأخر)، والقاعدة (SQLite) بتتمسح مع كل نشر جديد. للحفظ الدائم استخدمي Disk مدفوع وحطي `DATA_DIR` على مساره.
+## Coupons
+The admin can add, change or delete coupons from the dashboard. Defaults: LOOK10, LOOK20, LOOK50.
 
-## نظام التوصية (Hybrid)
-1. **Item-Based Collaborative Filtering (حقيقي):** مصفوفة تقييمات (مستخدمين × منتجات) من جدول `ratings`، وتشابه المنتجات بـ **Cosine Similarity**:
-   `sim(A,B) = (A·B) / (|A| × |B|)`
-   درجة اقتراح المنتج = مجموع (التشابه × تقييم المستخدم) لأقرب 5 منتجات قيّمها. والمسارات: `/api/cf/similar/:id` و`/api/cf/recommend`.
-2. **Content-Based + سلوك المستخدم (Heuristic):** تشابه بالقسم والوسوم، والمنتجات اللي بتتشترى مع بعض، وأوزان (شراء 3، سلة 2، مفضلة 2، مشاهدة 1).
-3. الواجهة بتجمع الاتنين (Hybrid).
+## Security
+Passwords are hashed with scrypt and a salt, sessions use random tokens with customer and admin roles, input is validated on the server, and path traversal is blocked.
 
-**بيانات تجريبية:** 10 مستخدمين `demo` بتقييمات جاهزة (بريد `demoN@lookman.local`، ما يقدروش يسجلوا دخول) عشان المصفوفة تبقى مفيدة من أول تشغيل، وما بيتحسبوش في عدد العملاء في لوحة التحكم.
+## Still needed for production
+HTTPS, a real payment gateway (Paymob/Fawry), rate limiting and password reset.
 
-**قياس الجودة (لوحة التحكم):** Hit Rate@5 بطريقة Leave-One-Out: نخفي تقييماً عالياً (4 أو 5) ونشوف هل المنتج ظهر في أول 5 اقتراحات. مقارنة بالأعلى تقييماً (Popularity) وبالعشوائي. الأرقام على البيانات التجريبية الصغيرة، فهي توضيحية.
+## Deployment (Render)
+1. Push the project to GitHub.
+2. On render.com choose New + > Blueprint and select the repository (it reads `render.yaml`).
+3. Enter a strong `ADMIN_PASSWORD` and click Apply.
 
-## الكوبونات
-من لوحة التحكم (حساب الأدمن) تقدري تضيفي كوبون جديد أو تغيّري نسبة كوبون موجود (بإضافة نفس الكود بنسبة جديدة) أو تحذفيه، من غير تعديل الكود. الكوبونات الافتراضية: LOOK10 وLOOK20 وLOOK50.
+On the free plan the service sleeps when idle and the SQLite database is reset on each deploy.
