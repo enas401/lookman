@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LookMan</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1d2433;--mute:#69707f;--line:#dcd8cf;--navy:#1f3a5f;--gold:#b8872b;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a26;--card:#1c2535;--ink:#eef0f5;--mute:#a0a8b8;--line:#2d384d;--navy:#6f9ad6;--gold:#e0b45a;--on:#10151f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a26;--card:#1c2535;--ink:#eef0f5;--mute:#a0a8b8;--line:#2d384d;--navy:#6f9ad6;--gold:#e0b45a;--on:#10151f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.6}
+header{background:var(--navy);color:var(--on);padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:2px solid var(--gold);color:var(--gold);border-radius:8px;font-size:16px;font-weight:800;letter-spacing:1px}
+header h1{display:flex;align-items:center;gap:10px;margin:0;font-size:22px;font-weight:800;flex:1;min-width:120px}
+header h1.old{margin:0;font-size:22px;font-weight:800;flex:1;min-width:120px}
+header input{flex:2;min-width:140px;padding:8px 12px;border-radius:8px;border:0;font:inherit;background:var(--card);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.cartbtn{background:var(--gold);color:#1d1403;border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:6px 16px;border-radius:20px}
+.tab.on{background:var(--navy);color:var(--on);border-color:var(--navy)}
+h2{font-size:18px;margin:20px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.hrt{position:absolute;top:6px;left:6px;z-index:1;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.pic{font-size:54px;text-align:center;padding:18px 0;background:var(--bg);cursor:pointer}
+.pic img{width:100%;height:160px;object-fit:cover;display:block;margin:-18px 0}
+.info{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.name{font-weight:600;cursor:pointer}
+.stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.mute{color:var(--mute);font-size:13px}
+.price{font-weight:800;color:var(--navy)}
+.add{margin-top:auto;background:var(--navy);color:var(--on);border:0;border-radius:8px;padding:7px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:20}
+.ov.show{display:flex}
+.box{background:var(--card);border-radius:12px;max-width:640px;width:100%;padding:18px;position:relative}
+.x{position:absolute;left:10px;top:10px;background:none;border:0;font-size:22px;color:var(--ink)}
+.rate span{font-size:30px;cursor:pointer;color:var(--line)}
+.rate span.on{color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;background:var(--bg);border-radius:6px;padding:0 8px;font-size:12px;color:var(--mute);margin-left:4px}
+.f{width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
+.err{color:#c0392b;font-size:13px;min-height:18px}
+.why{color:var(--gold);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1 dir="ltr"><span class="logo">LM</span>LookMan</h1>
+<input id="q" placeholder="ابحث عن منتج…" aria-label="بحث">
+<button class="cartbtn" onclick="openCart()">🛒 السلة (<span id="cc">0</span>)</button>
+<button class="cartbtn" id="adm" hidden style="background:transparent;color:var(--on);border:1px solid var(--on)" onclick="admin()">لوحة التحكم</button>
+<button class="cartbtn" id="au" style="background:transparent;color:var(--on);border:1px solid var(--on)" onclick="authBtn()">تسجيل الدخول</button>
+</header>
+<main>
+<div class="tabs" id="tabs"></div>
+<div id="recWrap"></div>
+<h2 id="lt" style="margin:0"></h2>
+<div class="grid" id="list"></div>
+</main>
+<div class="ov" id="ov"><div class="box"><button class="x" onclick="closeOv()" aria-label="إغلاق">✕</button><div id="ovc"></div></div></div>
+<script>
+// "اللي اشتروا ده اشتروا كمان" (بيانات تجريبية)
+let CO={},P=[],ME=null,CF={},CS={};
+let S={rate:{},cart:{},seen:[],bought:[],rev:{},cp:0,code:"",fav:[]},cat="الكل";
+try{const s=localStorage.getItem("lm-store");if(s)S=Object.assign(S,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem("lm-store",JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const get=id=>P.find(x=>x.id==id);
+// الصورة: ضعي صور المنتجات في فولدر images باسم رقم المنتج (1.jpg ... 15.jpg) أو حددي المسار في img
+function im(p,big){return `<img src="${p.img||'images/'+p.id+'.jpg'}" alt="${p.n}" style="${big?'height:260px;border-radius:10px;margin:0 0 8px':''}" onerror="this.replaceWith(document.createTextNode('${p.e}'))">`}
+function avg(p){return p.avg}
+function cnt(p){return p.cnt}
+function stars(v){const f=Math.round(v);return "★".repeat(f)+"☆".repeat(5-f)}
+function card(p,why){return `<div class="card"><button class="hrt" aria-label="مفضلة" onclick="fav(${p.id})">${S.fav.includes(p.id)?"❤️":"🤍"}</button><div class="pic" onclick="show(${p.id})">${im(p)}</div><div class="info"><span class="name" onclick="show(${p.id})">${p.n}</span><span class="stars">${stars(avg(p))} <span class="mute">${avg(p).toFixed(1)} (${cnt(p)})</span></span><span class="price">${p.p} ج.م</span><button class="add" onclick="add(${p.id})">أضف للسلة</button></div></div>`}
+// نظام التوصية: نقاط التشابه (الفئة + الوسوم) + المشتريات المشتركة + التقييم
+function similar(id,n){const b=get(id);return P.filter(x=>x.id!=id).map(x=>{let s=0,w="";
+if(x.c==b.c){s+=2;w="من نفس الفئة"}
+const m=x.t.filter(t=>b.t.includes(t)).length;if(m){s+=3*m;w="يشبه ذوقك: "+x.t.filter(t=>b.t.includes(t)).join("، ")}
+if((CO[id]||[]).includes(x.id)){s+=6;w="اشتراه عملاء اشتروا هذا المنتج"}
+const cs=(CS[id]||{})[x.id];if(cs){s+=cs*6;if(cs>0.5)w="المستخدمين قيّموه بنفس نمط تقييم هذا المنتج (تشابه "+cs.toFixed(2)+")"}
+s+=avg(x)/5;return{p:x,s,w}}).sort((a,b)=>b.s-a.s).slice(0,n)}
+const co=(a,b)=>(CO[a]||[]).includes(b)||(CO[b]||[]).includes(a);
+function cfWhy(c){return "لأنك قيّمت "+get(c.from.id).n+" "+c.from.r+" نجوم، وتقييمات المستخدمين للمنتجين متشابهة (تشابه "+c.from.sim.toFixed(2)+")"}
+function why(g){if(!g)return"تقييم مرتفع";const n=get(g.id).n;
+return g.t=="قيّمت"?`لأنك قيّمت ${n} ${g.v} نجوم`:g.t=="اشتريت"?`لأنك اشتريت ${n}`:g.t=="أضفت"?`لأنك أضفت ${n} للسلة`:g.t=="فضّلت"?`لأنك أضفت ${n} للمفضلة`:`لأنك شاهدت ${n}`}
+// توصية هجينة: كل إشارة لها وزن (شراء 3، سلة 2، تقييم = النجوم-3، مشاهدة 1)
+function forYou(){const sig=[];
+Object.keys(S.cart).forEach(i=>sig.push({id:+i,w:2,t:"أضفت"}));
+S.bought.forEach(i=>sig.push({id:+i,w:3,t:"اشتريت"}));
+S.seen.forEach(i=>sig.push({id:+i,w:1,t:"شاهدت"}));
+S.fav.forEach(i=>sig.push({id:+i,w:2,t:"فضّلت"}));
+Object.entries(S.rate).forEach(([i,v])=>sig.push({id:+i,w:v-3,t:"قيّمت",v}));
+if(!sig.length)return null;
+const own=new Set([...S.bought,...Object.keys(S.cart)].map(Number));
+const out=P.filter(c=>!own.has(c.id)&&!(S.rate[c.id]&&S.rate[c.id]<=2)).map(c=>{let s=0,best=null,bw=0;
+sig.forEach(g=>{if(g.id==c.id)return;const b=get(g.id);let sim=0;if(b.c==c.c)sim+=2;sim+=3*c.t.filter(t=>b.t.includes(t)).length;if(co(g.id,c.id))sim+=6;const v=sim*g.w;s+=v;if(v>bw){bw=v;best=g}});
+s+=avg(c)/5*2;const cf=CF[c.id];if(cf)s+=Math.min(cf.score/25,1)*5;return{p:c,s,w:cf?cfWhy(cf):why(best)}}).filter(r=>r.s>2.5).sort((a,b)=>b.s-a.s).slice(0,4);
+return out.length?{title:"مقترحة لك",items:out}:null}
+function render(){const q=$("q").value.trim();
+$("tabs").innerHTML=["الكل","ملابس","أحذية","إكسسوارات","المفضلة"].map(c=>`<button class="tab ${c==cat?"on":""}" onclick="cat='${c}';render()">${c}</button>`).join("");
+const L=P.filter(p=>(cat=="الكل"||(cat=="المفضلة"?S.fav.includes(p.id):p.c==cat))&&p.n.includes(q));
+$("lt").textContent=cat=="الكل"?"":cat;
+$("list").innerHTML=L.length?L.map(p=>card(p)).join(""):"<p class='mute'>مفيش منتجات مطابقة. جرّب كلمة تانية.</p>";
+const r=forYou();$("recWrap").innerHTML=(q||!r||!r.items.length)?"":`<h2>${r.title}</h2><div class="grid">${r.items.map(x=>card(x.p,x.w)).join("")}</div>`;
+$("cc").textContent=Object.values(S.cart).reduce((a,b)=>a+b,0)}
+function add(id){S.cart[id]=(S.cart[id]||0)+1;save();render()}
+async function show(id){const p=get(id);try{S.rev[id]=await api("/api/comments/"+id)}catch(e){S.rev[id]=[]}
+try{const d=await api("/api/cf/similar/"+id);CS[id]={};d.items.forEach(x=>CS[id][x.id]=x.sim)}catch(e){}S.seen=S.seen.filter(x=>x!=id).concat(id).slice(-8);save();
+const u=S.rate[id]||0;
+$("ovc").innerHTML=`<div style="text-align:center;font-size:70px">${im(p,1)}</div><h2 style="margin:0">${p.n}</h2>
+<p class="mute">${p.c} ${p.t.map(t=>`<span class="tag">${t}</span>`).join("")}</p>
+<p class="stars">${stars(avg(p))} <span class="mute">${avg(p).toFixed(1)} من ${cnt(p)} تقييم</span></p>
+<p class="price">${p.p} ج.م</p>
+<div class="rate" aria-label="قيّم المنتج">${[1,2,3,4,5].map(i=>`<span class="${i<=u?"on":""}" onclick="rate(${id},${i})">★</span>`).join("")}</div>
+<p class="mute">${u?"تقييمك: "+u+" من 5 (اضغط على نجمة لتغييره)":"اضغط على نجمة لتقيّم المنتج"}</p>
+<button class="add" style="width:100%;padding:10px" onclick="add(${id});closeOv()">أضف للسلة</button>
+<h2>التعليقات</h2><textarea class="f" id="rv" rows="2" placeholder="اكتبي رأيك في المنتج"></textarea><div class="err" id="rm"></div><button class="add" style="padding:6px 16px" onclick="sendRv(${id})">إرسال التعليق</button>${(S.rev[id]||[]).map(r=>`<div class="row" style="display:block"><span class="stars">${stars(r.s)}</span> <b>${esc(r.n||"")}</b><div>${esc(r.t)}</div></div>`).join("")||"<p class='mute'>مفيش تعليقات لسه</p>"}
+<h2>منتجات مشابهة</h2><div class="grid">${similar(id,3).map(r=>card(r.p,r.w)).join("")}</div>`;
+$("ov").classList.add("show");render()}
+async function rate(id,v){if(!ME)return authBox();try{await api("/api/rate","POST",{product_id:id,stars:v});S.rate[id]=v;P=(await api("/api/products")).products;await loadCf();show(id)}catch(e){alert(e.message)}}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function totals(){let t=0;Object.keys(S.cart).forEach(i=>t+=get(i).p*S.cart[i]);const d=S.cp?Math.round(t*S.cp/100):0,sh=(t-d>=1000||!t)?0:50;return{t,d,sh,tot:t-d+sh}}
+function sumHtml(){const c=totals();return `<div class="row"><span>المجموع</span><span>${c.t} ج.م</span></div>${c.d?`<div class="row"><span>خصم الكوبون (${S.cp}%)</span><span>-${c.d} ج.م</span></div>`:""}<div class="row"><span>الشحن</span><span>${c.sh?c.sh+" ج.م":"مجاني"}</span></div><div class="row price"><span>الإجمالي</span><span>${c.tot} ج.م</span></div>`}
+function openCart(m){const ids=Object.keys(S.cart);const c=totals();
+const rows=ids.map(i=>{const p=get(i),q=S.cart[i];return `<div class="row"><span>${p.e} ${p.n}</span><span><button onclick="chg(${i},-1)">−</button> ${q} <button onclick="chg(${i},1)">+</button> · ${p.p*q} ج.م</span></div>`}).join("");
+$("ovc").innerHTML=`<h2 style="margin-top:0">سلة المشتريات</h2>${rows||"<p class='mute'>السلة فاضية</p>"}
+${ids.length?`<div style="display:flex;gap:6px;margin-top:10px"><input class="f" id="cp" placeholder="كود الخصم" style="margin:0"><button class="add" style="padding:0 16px" onclick="applyCp()">تطبيق</button></div><div class="${S.cp?'mute':'err'}">${m||(S.cp?"تم تطبيق الكود ✅":"")}</div>${sumHtml()}${c.sh?`<p class="mute">أضيفي ${1000-(c.t-c.d)} ج.م والشحن يبقى مجاني</p>`:""}<button class="add" style="width:100%;padding:10px" onclick="checkout()">متابعة إتمام الشراء</button>`:""}`;
+$("ov").classList.add("show")}
+async function applyCp(){const v=$("cp").value.trim().toUpperCase();try{S.cp=(await api("/api/coupon?code="+encodeURIComponent(v))).percent;S.code=v;save();openCart()}catch(e){S.cp=0;S.code="";save();openCart(e.message)}}
+function checkout(){if(!ME)return authBox();$("ovc").innerHTML=`<h2 style="margin-top:0">بيانات الشحن والدفع</h2>
+<input class="f" id="nm" placeholder="الاسم بالكامل"><input class="f" id="ph" placeholder="رقم الموبايل (01xxxxxxxxx)" inputmode="numeric"><input class="f" id="ad" placeholder="العنوان بالتفصيل">
+<select class="f" id="pay"><option>كاش عند الاستلام</option><option>كارت بنكي</option><option>فودافون كاش</option></select>
+${sumHtml()}<div class="err" id="er"></div><button class="add" style="width:100%;padding:10px" onclick="buy()">تأكيد الطلب</button>
+<button class="tab" style="width:100%;margin-top:6px" onclick="openCart()">رجوع للسلة</button>`}
+async function buy(){const n=$("nm").value.trim(),p=$("ph").value.trim(),a=$("ad").value.trim(),pay=$("pay").value;
+if(!n||!a)return $("er").textContent="من فضلك اكتبي الاسم والعنوان";
+if(!/^01\d{9}$/.test(p))return $("er").textContent="رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01";
+try{const o=await api("/api/orders","POST",{items:Object.keys(S.cart).map(i=>({id:+i,q:S.cart[i]})),coupon:S.code||"",name:n,phone:p,address:a,pay});
+S.cart={};S.cp=0;S.code="";save();S.bought=(await api("/api/me")).bought;
+$("ovc").innerHTML=`<p style="margin:10px 0"><b>تم الطلب بنجاح ✅</b></p><div class="row"><span>رقم الطلب</span><b>${o.no}</b></div><div class="row"><span>الاسم</span><span>${esc(n)}</span></div><div class="row"><span>العنوان</span><span>${esc(a)}</span></div><div class="row"><span>الدفع</span><span>${pay}</span></div><div class="row"><span>الإجمالي</span><b>${o.total} ج.م</b></div>`;render()}catch(e){$("er").textContent=e.message}}
+async function sendRv(id){const t=$("rv").value.trim();if(!ME)return authBox();
+if(!S.rate[id])return $("rm").textContent="قيّمي المنتج بالنجوم الأول";
+if(!t)return $("rm").textContent="اكتبي تعليقك";
+try{await api("/api/comments","POST",{product_id:id,text:t});show(id)}catch(e){$("rm").textContent=e.message}}
+function chg(i,d){S.cart[i]+=d;if(S.cart[i]<=0)delete S.cart[i];save();render();openCart()}
+function resetH(){S.seen=[];S.bought=[];S.cart={};save();render()}
+async function fav(id){if(!ME)return authBox();try{S.fav=(await api("/api/favorites","POST",{product_id:id})).fav;render()}catch(e){alert(e.message)}}
+async function addCoupon(){try{await api("/api/admin/coupons","POST",{code:$("ccode").value,percent:+$("cpct").value});admin()}catch(e){$("cer").textContent=e.message}}
+async function delCoupon(c){try{await api("/api/admin/coupons/delete","POST",{code:c});admin()}catch(e){}}
+async function admin(){let d;try{d=await api("/api/admin/stats")}catch(e){return}
+const li=(a,f)=>a.length?a.map(f).join(""):"<p class='mute'>لا توجد بيانات بعد</p>";
+$("ovc").innerHTML=`<h2 style="margin-top:0">لوحة التحكم</h2>
+<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card info"><span class="mute">الطلبات</span><b>${d.orders}</b></div><div class="card info"><span class="mute">المبيعات</span><b>${d.revenue} ج.م</b></div><div class="card info"><span class="mute">متوسط الطلب</span><b>${d.avg} ج.م</b></div><div class="card info"><span class="mute">العملاء</span><b>${d.users}</b></div></div>
+<h2>الأكثر مبيعاً</h2>${li(d.top,x=>`<div class="row"><span>${x.e} ${esc(x.name)}</span><b>${x.q} قطعة</b></div>`)}
+<h2>الأعلى تقييماً</h2>${li(d.best,x=>`<div class="row"><span>${x.e} ${esc(x.name)}</span><span class="stars">${x.avg.toFixed(1)} ★</span></div>`)}
+<h2>الأكثر في المفضلة</h2>${li(d.favs,x=>`<div class="row"><span>${x.e} ${esc(x.name)}</span><b>${x.c}</b></div>`)}
+<h2>جودة نظام التوصية (Item-Based CF)</h2>${d.cf&&d.cf.n?`<div class="row"><span>Hit Rate@${d.cf.K}: نظام CF</span><b>${Math.round(d.cf.cf*100)}%</b></div><div class="row"><span>Hit Rate@${d.cf.K}: الأعلى تقييماً (Popularity)</span><span>${Math.round(d.cf.popularity*100)}%</span></div><div class="row"><span>Hit Rate@${d.cf.K}: عشوائي</span><span>${Math.round(d.cf.random*100)}%</span></div><div class="row"><span>التقييمات / المستخدمين / المنتجات</span><span>${d.cf.ratings} / ${d.cf.users} / ${d.cf.items}</span></div><div class="row"><span>نسبة الفراغ (Sparsity)</span><span>${Math.round(d.cf.sparsity*100)}%</span></div>`:"<p class='mute'>لا توجد تقييمات كافية بعد</p>"}
+<h2>كوبونات الخصم</h2>${li(d.coupons,x=>`<div class="row"><span><b dir="ltr">${esc(x.code)}</b> · خصم ${x.percent}%</span><button class="tab" onclick="delCoupon('${esc(x.code)}')">حذف</button></div>`)}
+<div style="display:flex;gap:6px;margin-top:8px"><input class="f" id="ccode" placeholder="الكود (مثلاً SALE30)" dir="ltr" style="margin:0"><input class="f" id="cpct" type="number" min="1" max="90" placeholder="%" style="margin:0;width:90px"><button class="add" style="padding:0 14px" onclick="addCoupon()">إضافة</button></div><div class="err" id="cer"></div>
+<h2>آخر الطلبات</h2>${li(d.recent,x=>`<div class="row"><span>${x.no} · ${esc(x.name)}</span><span>${x.total} ج.م · ${x.pay}</span></div>`)}`;
+$("ov").classList.add("show")}
+function closeOv(){$("ov").classList.remove("show")}
+$("ov").addEventListener("click",e=>{if(e.target.id=="ov")closeOv()});
+$("q").addEventListener("input",render);
+const TK=()=>{try{return localStorage.getItem("lm-token")}catch(e){return null}};
+async function api(u,m="GET",b){const r=await fetch(u,{method:m,headers:{"Content-Type":"application/json",...(TK()?{Authorization:"Bearer "+TK()}:{})},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"حدث خطأ");return d}
+async function loadCf(){CF={};if(!ME)return;try{(await api("/api/cf/recommend")).items.forEach(x=>CF[x.id]=x)}catch(e){}}
+async function load(){const d=await api("/api/products");P=d.products;CO=d.co;ME=null;CF={};S.rate={};S.fav=[];S.bought=[];
+if(TK()){try{const m=await api("/api/me");ME=m.user;S.rate=m.rate;S.fav=m.fav;S.bought=m.bought;await loadCf()}catch(e){try{localStorage.removeItem("lm-token")}catch(x){}}}
+$("au").textContent=ME?"خروج ("+ME.name.split(" ")[0]+")":"تسجيل الدخول";$("adm").hidden=!(ME&&ME.role=="admin");render()}
+function authBox(reg,m){$("ovc").innerHTML=`<h2 style="margin-top:0">${reg?"إنشاء حساب":"تسجيل الدخول"}</h2>${reg?'<input class="f" id="an" placeholder="الاسم">':""}<input class="f" id="ae" type="email" placeholder="البريد الإلكتروني" dir="ltr"><input class="f" id="apw" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" dir="ltr"><div class="err" id="aer">${m||""}</div><button class="add" style="width:100%;padding:10px" onclick="doAuth(${!!reg})">${reg?"إنشاء الحساب":"دخول"}</button><button class="tab" style="width:100%;margin-top:6px" onclick="authBox(${!reg})">${reg?"عندي حساب":"مفيش عندي حساب؟ أنشئي حساب"}</button>`;$("ov").classList.add("show")}
+async function doAuth(reg){try{const d=await api(reg?"/api/register":"/api/login","POST",{name:reg?$("an").value:"",email:$("ae").value,password:$("apw").value});localStorage.setItem("lm-token",d.token);closeOv();await load()}catch(e){$("aer").textContent=e.message}}
+function authBtn(){if(ME){try{localStorage.removeItem("lm-token")}catch(e){}S.cart={};save();load()}else authBox()}
+load();
+</script>
+</body>
+</html>

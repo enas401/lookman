@@ -1,0 +1,1 @@
+{"name":"lookman","version":"1.0.0","description":"LookMan - متجر ملابس رجالي (Node.js + SQLite)","scripts":{"start":"node server.js"},"engines":{"node":">=22.13"}}
